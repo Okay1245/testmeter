@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Meter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .mood-meter {
+            padding: 30px;
+        }
+        
+        .mood-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .slider-container {
+            position: relative;
+            height: 60px;
+            margin-bottom: 30px;
+        }
+        
+        .slider-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            transform: translateY(-50%);
+        }
+        
+        .slider-fill {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1, #54a0ff);
+            border-radius: 3px;
+            transform: translateY(-50%);
+            transition: width 0.3s ease;
+        }
+        
+        .slider {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 60px;
+            background: transparent;
+            outline: none;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .current-mood {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 25px;
+            min-height: 1.5rem;
+        }
+        
+        .message-input {
+            margin-bottom: 25px;
+        }
+        
+        .message-input textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            resize: vertical;
+            min-height: 100px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .message-input textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .history-container {
+            padding: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .mood-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .mood-depressed { background: #ff6b6b; color: white; }
+        .mood-sad { background: #ff9ff3; color: white; }
+        .mood-neutral { background: #feca57; color: white; }
+        .mood-okay { background: #48dbfb; color: white; }
+        .mood-happy { background: #1dd1a1; color: white; }
+        
+        .history-date {
+            color: #999;
+            font-size: 0.8rem;
+        }
+        
+        .history-message {
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .empty-history {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1dd1a1;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.7rem;
+            }
+            
+            .mood-meter {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mood Meter</h1>
+            <p>Track your emotions and thoughts</p>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="meter">Mood Meter</div>
+            <div class="tab" data-tab="history">History</div>
+        </div>
+        
+        <div class="tab-content" id="meter-tab">
+            <div class="mood-meter">
+                <div class="mood-labels">
+                    <span>Depressed</span>
+                    <span>Sad</span>
+                    <span>Neutral</span>
+                    <span>Okay</span>
+                    <span>Happy</span>
+                </div>
+                
+                <div class="slider-container">
+                    <div class="slider-track"></div>
+                    <div class="slider-fill" id="slider-fill"></div>
+                    <input type="range" min="0" max="4" value="2" class="slider" id="mood-slider">
+                </div>
+                
+                <div class="current-mood" id="current-mood">Neutral</div>
+                
+                <div class="message-input">
+                    <textarea id="message-input" placeholder="How are you feeling today? Share your thoughts..."></textarea>
+                </div>
+                
+                <button class="submit-btn" id="submit-btn">Save Mood Entry</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="history-tab" style="display: none;">
+            <div class="history-container" id="history-container">
+                <div class="loading" id="loading">Loading mood history...</div>
+                <!-- History items will be added here dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        class MoodMeter {
+            constructor() {
+                this.moods = ['Depressed', 'Sad', 'Neutral', 'Okay', 'Happy'];
+                this.colors = ['#ff6b6b', '#ff9ff3', '#feca57', '#48dbfb', '#1dd1a1'];
+                this.history = [];
+                this.backendUrl = 'https://jsonplaceholder.typicode.com/posts'; // Mock API endpoint
+                this.initializeElements();
+                this.addEventListeners();
+                this.updateSliderFill();
+            }
+            
+            initializeElements() {
+                this.slider = document.getElementById('mood-slider');
+                this.sliderFill = document.getElementById('slider-fill');
+                this.currentMood = document.getElementById('current-mood');
+                this.messageInput = document.getElementById('message-input');
+                this.submitBtn = document.getElementById('submit-btn');
+                this.historyContainer = document.getElementById('history-container');
+                this.loadingElement = document.getElementById('loading');
+                this.notification = document.getElementById('notification');
+                this.tabs = document.querySelectorAll('.tab');
+                this.tabContents = {
+                    'meter': document.getElementById('meter-tab'),
+                    'history': document.getElementById('history-tab')
+                };
+            }
+            
+            addEventListeners() {
+                this.slider.addEventListener('input', () => {
+                    this.updateSliderFill();
+                    this.updateCurrentMood();
+                });
+                
+                this.submitBtn.addEventListener('click', () => {
+                    this.saveMoodEntry();
+                });
+                
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.saveMoodEntry();
+                    }
+                });
+                
+                this.tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        this.switchTab(tab.getAttribute('data-tab'));
+                    });
+                });
+            }
+            
+            updateSliderFill() {
+                const value = this.slider.value;
+                const percentage = (value / 4) * 100;
+                this.sliderFill.style.width = `${percentage}%`;
+            }
+            
+            updateCurrentMood() {
+                const moodIndex = parseInt(this.slider.value);
+                this.currentMood.textContent = this.moods[moodIndex];
+                this.currentMood.style.color = this.colors[moodIndex];
+            }
+            
+            async saveMoodEntry() {
+                const moodIndex = parseInt(this.slider.value);
+                const message = this.messageInput.value.trim();
+                
+                if (!message) {
+                    this.showNotification('Please enter your thoughts before saving.', '#ff6b6b');
+                    return;
+                }
+                
+                const entry = {
+                    userId: 1,
+                    title: this.moods[moodIndex],
+                    body: message,
+                    moodIndex: moodIndex,
+                    timestamp: new Date().toISOString()
+                };
+                
+                try {
+                    // Send to backend
+                    const response = await fetch(this.backendUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(entry)
+                    });
+                    
+                    if (response.ok) {
+                        this.messageInput.value = '';
+                        this.showNotification('Mood entry saved successfully!');
+                        // Refresh history to show new entry
+                        if (this.tabs[1].classList.contains('active')) {
+                            this.loadHistory();
+                        }
+                    } else {
+                        throw new Error('Failed to save');
+                    }
+                } catch (error) {
+                    this.showNotification('Failed to save entry. Please try again.', '#ff6b6b');
+                }
+            }
+            
+            async loadHistory() {
+                this.loadingElement.style.display = 'block';
+                this.historyContainer.innerHTML = '';
+                this.historyContainer.appendChild(this.loadingElement);
+                
+                try {
+                    // Fetch from backend
+                    const response = await fetch(this.backendUrl);
+                    const data = await response.json();
+                    
+                    // Filter and format mood entries (using mock data structure)
+                    this.history = data
+                        .filter(post => post.userId === 1)
+                        .map(post => ({
+                            id: post.id,
+                            mood: post.title,
+                            moodIndex: this.getMoodIndex(post.title),
+                            message: post.body,
+                            timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString()
+                        }))
+                        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    
+                    this.loadingElement.style.display = 'none';
+                    
+                    if (this.history.length === 0) {
+                        this.showEmptyHistory();
+                        return;
+                    }
+                    
+                    this.history.forEach(entry => {
+                        const historyItem = this.createHistoryItem(entry);
+                        this.historyContainer.appendChild(historyItem);
+                    });
+                } catch (error) {
+                    this.loadingElement.style.display = 'none';
+                    this.showNotification('Failed to load history.', '#ff6b6b');
+                    this.showEmptyHistory();
+                }
+            }
+            
+            getMoodIndex(mood) {
+                const index = this.moods.indexOf(mood);
+                return index !== -1 ? index : 2; // Default to Neutral if not found
+            }
+            
+            createHistoryItem(entry) {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                const date = new Date(entry.timestamp);
+                const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                // Map mood to appropriate class
+                const moodClass = entry.mood.toLowerCase().replace(' ', '-');
+                
+                item.innerHTML = `
+                    <div class="history-header">
+                        <span class="mood-badge mood-${moodClass}">${entry.mood}</span>
+                        <span class="history-date">${formattedDate}</span>
+                    </div>
+                    <div class="history-message">${entry.message}</div>
+                `;
+                
+                return item;
+            }
+            
+            showEmptyHistory() {
+                const emptyHistory = document.createElement('div');
+                emptyHistory.className = 'empty-history';
+                emptyHistory.innerHTML = `
+                    <div>📝</div>
+                    <p>No mood entries yet. Start by adding your first entry!</p>
+                `;
+                this.historyContainer.appendChild(emptyHistory);
+            }
+            
+            switchTab(tabName) {
+                // Update tab buttons
+                this.tabs.forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.getAttribute('data-tab') === tabName) {
+                        tab.classList.add('active');
+                    }
+                });
+                
+                // Show/hide content
+                Object.keys(this.tabContents).forEach(key => {
+                    if (key === tabName) {
+                        this.tabContents[key].style.display = 'block';
+                    } else {
+                        this.tabContents[key].style.display = 'none';
+                    }
+                });
+                
+                // Load history when switching to history tab
+                if (tabName === 'history') {
+                    this.loadHistory();
+                }
+            }
+            
+            showNotification(message, bgColor = '#1dd1a1') {
+                this.notification.textContent = message;
+                this.notification.style.background = bgColor;
+                this.notification.style.opacity = '1';
+                
+                setTimeout(() => {
+                    this.notification.style.opacity = '0';
+                }, 3000);
+            }
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new MoodMeter();
+        });
+    </script>
+</body>
+</html>
